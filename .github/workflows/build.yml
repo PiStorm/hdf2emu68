@@ -1,0 +1,49 @@
+name: Build hdf2emu68 (Linux, Windows, macOS)
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Linux x86_64
+        run: make
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: hdf2emu68-linux-x86_64
+          path: hdf2emu68
+
+  build-windows:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install MinGW-w64
+        run: sudo apt-get update && sudo apt-get install -y gcc-mingw-w64-x86-64
+      - name: Build Windows x86_64
+        run: make -f Makefile.win
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: hdf2emu68-windows-x86_64
+          path: hdf2emu68.exe
+
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build macOS Universal (arm64 + x86_64)
+        run: make macos-universal
+      - name: Verify Universal binary
+        run: file hdf2emu68 && lipo -info hdf2emu68
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: hdf2emu68-macos-universal
+          path: hdf2emu68
